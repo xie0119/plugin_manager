@@ -13,19 +13,25 @@ class PluginListItemWidget(QWidget):
     def __init__(self, plugin: PluginManifest, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(12, 8, 12, 8)
-        layout.setSpacing(8)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(12)
+        icon = None
         if plugin.icon:
             pixmap = QPixmap(str(plugin.icon))
             if not pixmap.isNull():
                 icon = QLabel()
                 icon.setObjectName("pluginIcon")
-                icon.setFixedSize(32, 32)
+                icon.setFixedSize(36, 36)
                 icon.setPixmap(pixmap.scaled(32, 32, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-                layout.addWidget(icon)
+        if icon is None:
+            icon = QLabel(plugin.name[:1])
+            icon.setObjectName("pluginFallbackIcon")
+            icon.setFixedSize(36, 36)
+        icon.setAlignment(Qt.AlignCenter)
+        layout.addWidget(icon)
         text = QVBoxLayout()
         text.setContentsMargins(0, 0, 0, 0)
-        text.setSpacing(2)
+        text.setSpacing(5)
         title = QLabel(plugin.name)
         title.setTextFormat(Qt.PlainText)
         title.setObjectName("pluginTitle")
@@ -33,13 +39,14 @@ class PluginListItemWidget(QWidget):
         description.setTextFormat(Qt.PlainText)
         description.setObjectName("pluginSubtitle")
         description.setWordWrap(True)
+        description.setMinimumWidth(0)
         text.addWidget(title)
         text.addWidget(description)
         layout.addLayout(text, 1)
         self.setToolTip("\n".join(value for value in (plugin.name, plugin.description, plugin.version) if value))
 
     def sizeHint(self) -> QSize:
-        return QSize(240, max(66, super().sizeHint().height()))
+        return QSize(244, max(92, super().sizeHint().height()))
 
 
 class PluginSearchItemWidget(QWidget):
@@ -47,13 +54,13 @@ class PluginSearchItemWidget(QWidget):
         super().__init__(parent)
         self.search_edit = QLineEdit()
         self.search_edit.setObjectName("searchEdit")
-        self.search_edit.setPlaceholderText("搜索插件...")
+        self.search_edit.setPlaceholderText("搜索工具…")
         self.search_edit.setAccessibleName("搜索插件")
         self.search_edit.setClearButtonEnabled(True)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(12, 8, 12, 8)
+        layout.setContentsMargins(0, 8, 0, 10)
         layout.setSpacing(4)
         layout.addWidget(self.search_edit)
 
     def sizeHint(self) -> QSize:
-        return QSize(240, 40)
+        return QSize(244, 58)

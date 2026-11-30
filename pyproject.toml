@@ -35,3 +35,4 @@ select = ["E4", "E7", "E9", "F", "I"]
 # Qt's offscreen environment must be set before the first Qt import.
 "tests/test_launcher.py" = ["E402"]
 "tests/test_bt_batch_ota_plugin.py" = ["E402"]
+"tests/test_window_header.py" = ["E402"]

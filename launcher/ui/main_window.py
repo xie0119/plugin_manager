@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QSignalBlocker, Qt, QTimer
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtCore import QEvent, QRectF, QSignalBlocker, Qt, QTimer
+from PySide6.QtGui import QAction, QCloseEvent, QColor, QKeySequence, QPainter
 from PySide6.QtWidgets import (
+    QFrame,
     QLabel,
     QListWidget,
     QListWidgetItem,
@@ -17,7 +18,9 @@ from PySide6.QtWidgets import (
 )
 
 from launcher.plugin_manager import PluginLoadError, PluginManager, PluginUnloadError
+from launcher.ui.native_frame import handle_frame_message
 from launcher.ui.plugin_list_item import PluginListItemWidget, PluginSearchItemWidget
+from launcher.ui.window_header import WindowHeader
 
 
 class MainWindow(QMainWindow):
@@ -35,30 +38,40 @@ class MainWindow(QMainWindow):
 
     def _build_ui(self) -> None:
         self.setWindowTitle("Python 工具箱平台")
-        self.resize(1200, 800)
+        self.setWindowFlag(Qt.FramelessWindowHint, True)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.resize(1400, 900)
+        self._window_bar = WindowHeader(self)
+        self.setMenuWidget(self._window_bar)
+        self.statusBar().setSizeGripEnabled(False)
         central = QWidget()
         central.setObjectName("rootCentral")
         root = QVBoxLayout(central)
-        root.setContentsMargins(0, 0, 0, 0)
+        root.setContentsMargins(12, 0, 16, 6)
         root.setSpacing(0)
         self.setCentralWidget(central)
         splitter = QSplitter(Qt.Horizontal)
+        splitter.setObjectName("workspaceSplitter")
+        splitter.setHandleWidth(12)
         splitter.setChildrenCollapsible(False)
         left = QWidget()
         left.setObjectName("leftPanel")
         left_layout = QVBoxLayout(left)
-        left_layout.setContentsMargins(0, 0, 0, 0)
-        left_layout.setSpacing(0)
+        left_layout.setContentsMargins(0, 19, 0, 0)
+        left_layout.setSpacing(6)
+        sidebar_title = QLabel("工具箱")
+        sidebar_title.setObjectName("sidebarTitle")
+        left_layout.addWidget(sidebar_title)
         self._list = QListWidget()
         self._list.setObjectName("pluginList")
         self._list.setAccessibleName("插件列表")
         self._list.setSelectionMode(QListWidget.SingleSelection)
         self._list.currentItemChanged.connect(self._selection_changed)
         left_layout.addWidget(self._list)
-        right = QWidget()
+        right = QFrame()
         right.setObjectName("rightPanel")
         right_layout = QVBoxLayout(right)
-        right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.setContentsMargins(6, 6, 6, 6)
         self._stack = QStackedWidget()
         self._stack.setObjectName("pluginStack")
         right_layout.addWidget(self._stack)
@@ -81,9 +94,9 @@ class MainWindow(QMainWindow):
         splitter.addWidget(right)
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([260, 840])
+        splitter.setSizes([248, 900])
         root.addWidget(splitter)
-        menu = self.menuBar().addMenu("视图")
+        menu = self._window_bar.menu_bar.addMenu("视图")
         refresh = QAction("刷新插件", self)
         refresh.setShortcut(QKeySequence("F5"))
         refresh.triggered.connect(self.refresh_plugins)
@@ -194,3 +207,26 @@ class MainWindow(QMainWindow):
             return
         self._close_retry.stop()
         super().closeEvent(event)
+
+    def changeEvent(self, event) -> None:
+        if event.type() == QEvent.WindowStateChange and hasattr(self, "_window_bar"):
+            self._window_bar.sync_window_state()
+            self.update()
+        super().changeEvent(event)
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QColor("#EFF3F8"))
+        if self.isMaximized() or self.isFullScreen():
+            painter.drawRect(self.rect())
+        else:
+            painter.drawRoundedRect(QRectF(self.rect()), 8, 8)
+
+    def nativeEvent(self, event_type, message):
+        handled = handle_frame_message(self, message)
+        if handled is not None:
+            return handled
+        return super().nativeEvent(event_type, message)

@@ -1,15 +1,15 @@
 QWidget#btBatchOtaTool,
 QScrollArea#otaFormScroll,
 QWidget#otaFormViewport {
-    background-color: #F5F7FA;
+    background-color: #FFFFFF;
 }
 
 QGroupBox#otaForm {
-    background-color: #F5F7FA;
-    border: 1px solid #DCE2EA;
-    border-radius: 6px;
+    background-color: #F7F9FC;
+    border: 1px solid #E5EAF2;
+    border-radius: 8px;
     margin-top: 10px;
-    padding: 8px 2px 2px;
+    padding: 10px 4px 4px;
 }
 
 QGroupBox#otaForm::title {
@@ -18,7 +18,49 @@ QGroupBox#otaForm::title {
     left: 12px;
     padding: 0 6px;
     color: #465467;
-    background-color: #F5F7FA;
+    background-color: #F7F9FC;
+}
+
+QLabel#otaTitle {
+    font-size: 18px;
+    font-weight: 600;
+    color: #25344B;
+}
+
+QLabel#otaVersion {
+    font-size: 11px;
+    color: #8996AA;
+    background-color: #F1F4F9;
+    padding: 4px 8px;
+    border-radius: 5px;
+}
+
+QLabel#otaSectionTitle {
+    font-size: 12px;
+    font-weight: 600;
+    color: #5E7089;
+}
+
+QLabel#otaStatus {
+    font-size: 12px;
+    color: #8996AA;
+}
+
+QPushButton#otaSecondaryButton {
+    background-color: #FFFFFF;
+    border: 1px solid #D9E2EE;
+    color: #5C6F88;
+}
+
+QPushButton#otaSecondaryButton:hover {
+    background-color: #F1F5FA;
+    border-color: #BBCDE4;
+}
+
+QPushButton#otaSecondaryButton:disabled {
+    background-color: #F4F6F9;
+    border-color: #E8EDF4;
+    color: #A4AFBF;
 }
 
 QLabel#otaHelpText {
