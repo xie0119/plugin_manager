@@ -104,6 +104,27 @@ QListWidget#pluginList::item:hover:!selected {
     background-color: #E7EDF5;
 }
 
+QToolButton#pluginCategory {
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    padding: 3px 8px;
+    text-align: left;
+    color: #78879C;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+QToolButton#pluginCategory:hover {
+    background-color: #E7EDF5;
+    color: #526B8B;
+}
+
+QToolButton#pluginCategory:disabled {
+    color: #78879C;
+    background: transparent;
+}
+
 QLabel#pluginTitle {
     font-size: 14px;
     font-weight: 600;

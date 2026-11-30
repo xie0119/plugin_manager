@@ -19,7 +19,11 @@ from PySide6.QtWidgets import (
 
 from launcher.plugin_manager import PluginLoadError, PluginManager, PluginUnloadError
 from launcher.ui.native_frame import handle_frame_message
-from launcher.ui.plugin_list_item import PluginListItemWidget, PluginSearchItemWidget
+from launcher.ui.plugin_list_item import (
+    PluginCategoryWidget,
+    PluginListItemWidget,
+    PluginSearchItemWidget,
+)
 from launcher.ui.window_header import WindowHeader
 
 
@@ -30,6 +34,10 @@ class MainWindow(QMainWindow):
         super().__init__(parent)
         self._manager = PluginManager(plugins_dir)
         self._current_id: str | None = None
+        self._collapsed_categories: set[str] = set()
+        self._category_groups: dict[
+            str, tuple[QListWidgetItem, PluginCategoryWidget, list[QListWidgetItem]]
+        ] = {}
         self._close_retry = QTimer(self)
         self._close_retry.setInterval(250)
         self._close_retry.timeout.connect(self.close)
@@ -120,6 +128,7 @@ class MainWindow(QMainWindow):
         selected = None
         with QSignalBlocker(self._list):
             self._list.clear()
+            self._category_groups.clear()
             search_item = QListWidgetItem()
             search_item.setFlags(Qt.ItemIsEnabled)
             search_widget = PluginSearchItemWidget()
@@ -129,15 +138,31 @@ class MainWindow(QMainWindow):
             search_item.setSizeHint(search_widget.sizeHint())
             self._list.addItem(search_item)
             self._list.setItemWidget(search_item, search_widget)
+            categories = {}
             for plugin in result.plugins:
-                item = QListWidgetItem()
-                item.setData(Qt.UserRole, plugin.id)
-                widget = PluginListItemWidget(plugin)
-                item.setSizeHint(widget.sizeHint())
-                self._list.addItem(item)
-                self._list.setItemWidget(item, widget)
-                if plugin.id == previous_id:
-                    selected = item
+                categories.setdefault(plugin.category or "其他工具", []).append(plugin)
+            for category, plugins in categories.items():
+                header_item = QListWidgetItem()
+                header_item.setFlags(Qt.ItemIsEnabled)
+                header = PluginCategoryWidget(category)
+                header.clicked.connect(
+                    lambda expanded, name=category: self._toggle_category(name, expanded))
+                header_item.setSizeHint(header.sizeHint())
+                self._list.addItem(header_item)
+                self._list.setItemWidget(header_item, header)
+                items = []
+                self._category_groups[category] = (header_item, header, items)
+                for plugin in plugins:
+                    item = QListWidgetItem()
+                    item.setData(Qt.UserRole, plugin.id)
+                    widget = PluginListItemWidget(plugin)
+                    item.setSizeHint(widget.sizeHint())
+                    self._list.addItem(item)
+                    self._list.setItemWidget(item, widget)
+                    items.append(item)
+                    if plugin.id == previous_id:
+                        selected = item
+            self._collapsed_categories.intersection_update(categories)
         status = f"{len(result.plugins)} 个插件"
         if result.errors:
             status += f" · {len(result.errors)} 个配置错误"
@@ -151,8 +176,14 @@ class MainWindow(QMainWindow):
             message += "\n\n配置错误：\n" + "\n".join(result.errors)
         self._show_message(message)
         self._filter_plugins(query)
-        if selected is not None and not selected.isHidden():
-            self._list.setCurrentItem(selected)
+        if selected is not None:
+            plugin = self._manager.plugins[previous_id]
+            category = plugin.category or "其他工具"
+            if (query.strip().casefold() in plugin.search_text or
+                    query.strip().casefold() in category.casefold()):
+                # A collapsed group hides navigation only; the selected tool
+                # remains selected and can restore its content after refresh.
+                self._list.setCurrentItem(selected)
 
     def _show_message(self, text: str, *, retry: bool = False) -> None:
         self._message.setText(text)
@@ -187,10 +218,23 @@ class MainWindow(QMainWindow):
 
     def _filter_plugins(self, text: str) -> None:
         query = text.strip().casefold()
-        for row in range(1, self._list.count()):
-            item = self._list.item(row)
-            plugin = self._manager.plugins[item.data(Qt.UserRole)]
-            item.setHidden(query not in plugin.search_text)
+        for category, (header_item, header, items) in self._category_groups.items():
+            expanded = bool(query) or category not in self._collapsed_categories
+            matches = 0
+            for item in items:
+                plugin = self._manager.plugins[item.data(Qt.UserRole)]
+                matched = query in plugin.search_text or query in category.casefold()
+                matches += int(matched)
+                item.setHidden(not matched or not expanded)
+            header_item.setHidden(matches == 0)
+            header.update_group(matches, len(items), expanded, bool(query))
+
+    def _toggle_category(self, category: str, expanded: bool) -> None:
+        if expanded:
+            self._collapsed_categories.discard(category)
+        else:
+            self._collapsed_categories.add(category)
+        self._filter_plugins(self._search.text())
 
     def shutdown(self) -> bool:
         try:

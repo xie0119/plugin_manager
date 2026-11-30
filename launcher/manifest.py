@@ -23,10 +23,11 @@ class PluginManifest:
     category: str = ""
     icon: Path | None = None
     enabled: bool = True
+    keywords: tuple[str, ...] = ()
 
     @property
     def search_text(self) -> str:
-        return " ".join((self.id, self.name, self.description, self.category)).casefold()
+        return " ".join((self.id, self.name, self.description, self.category, *self.keywords)).casefold()
 
 
 @dataclass(frozen=True)
@@ -83,6 +84,9 @@ def read_manifest(path: Path) -> PluginManifest:
         raise ManifestError("enabled 必须是 true 或 false")
     icon_value = _text(data, "icon")
     icon = _local_file(root, icon_value, "icon") if icon_value else None
+    keywords = data.get("keywords", [])
+    if not isinstance(keywords, list) or not all(isinstance(word, str) for word in keywords):
+        raise ManifestError("keywords 必须是字符串列表")
     return PluginManifest(
         id=plugin_id,
         name=name,
@@ -93,6 +97,7 @@ def read_manifest(path: Path) -> PluginManifest:
         category=_text(data, "category"),
         icon=icon,
         enabled=enabled,
+        keywords=tuple(dict.fromkeys(word.strip() for word in keywords if word.strip())),
     )
 
 

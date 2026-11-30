@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QToolButton, QVBoxLayout, QWidget
 
 from launcher.manifest import PluginManifest
 
@@ -64,3 +64,27 @@ class PluginSearchItemWidget(QWidget):
 
     def sizeHint(self) -> QSize:
         return QSize(244, 58)
+
+
+class PluginCategoryWidget(QToolButton):
+    """A category supplied by plugin metadata; never a loadable tool row."""
+
+    def __init__(self, category: str, parent=None):
+        super().__init__(parent)
+        self.category = category
+        self.setObjectName("pluginCategory")
+        self.setCheckable(True)
+        self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.setAccessibleName(category + "分组")
+
+    def update_group(self, matching: int, total: int, expanded: bool, searching: bool):
+        count = f"{matching}/{total}" if searching else str(total)
+        self.setText(f"{self.category}  ·  {count}")
+        self.setChecked(expanded)
+        self.setArrowType(Qt.DownArrow if expanded else Qt.RightArrow)
+        self.setEnabled(not searching)
+        hint = "搜索时自动展开匹配分组" if searching else "点击折叠或展开分组"
+        self.setToolTip(self.category + "\n" + hint)
+
+    def sizeHint(self) -> QSize:
+        return QSize(244, 30)

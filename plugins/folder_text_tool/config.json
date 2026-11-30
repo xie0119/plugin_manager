@@ -5,6 +5,7 @@
   "entry": "plugin.py",
   "version": "2.0.0",
   "category": "文本工具",
+  "keywords": ["文本处理", "反转字符串"],
   "icon": "",
   "enabled": true
 }
