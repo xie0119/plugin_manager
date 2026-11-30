@@ -12,6 +12,10 @@
 
 需要 Python 3.10+。
 
+Windows 下可双击根目录 `start.bat`：首次自动创建项目 `.venv`（优先使用 Python 3.11，也支持现有便携 Python 或其他 3.10+ 版本），安装根目录清单中的工具箱及插件依赖，再用该环境启动。后续启动复用 `.venv`，已满足的依赖不会重复下载；安装失败会保留报错并停止启动。
+
+手动运行时，请使用同一个 Python 安装依赖和启动：
+
 ```powershell
 python -m pip install -r requirements.txt
 python main.py

@@ -234,7 +234,13 @@ class BatchOtaWidget(QWidget):
         self.tree.setHeaderLabels(["RSSI", "地址", "名称", "固件版本", "modem 版本", "结果"])
         self.tree.setMinimumHeight(120)
         header = self.tree.header()
-        for column, width in enumerate((65, 140, 130, 155, 195, 300)):
+        self.tree.ensurePolished()
+        metrics = self.tree.fontMetrics()
+        firmware_width = metrics.horizontalAdvance("汉" * 6) + 16
+        header.ensurePolished()
+        modem_width = (header.fontMetrics().horizontalAdvance(self.tree.headerItem().text(4))
+                       + metrics.horizontalAdvance("汉" * 3) + 16)
+        for column, width in enumerate((65, 140, 240, firmware_width, modem_width, 300)):
             self.tree.setColumnWidth(column, width)
         header.setSectionResizeMode(QHeaderView.Interactive)
         header.setStretchLastSection(True)
@@ -382,8 +388,10 @@ class BatchOtaWidget(QWidget):
         address = raw_address.upper()
         if address not in self.rows:
             item = QTreeWidgetItem(["", raw_address, "", "", "", ""])
-            for column in range(5):
-                item.setTextAlignment(column, Qt.AlignCenter)
+            for column in range(self.tree.columnCount()):
+                alignment = (self.tree.headerItem().textAlignment(column)
+                             or self.tree.header().defaultAlignment())
+                item.setTextAlignment(column, Qt.AlignmentFlag(alignment))
             self.tree.addTopLevelItem(item)
             self.rows[address] = item
         return self.rows[address]
@@ -406,13 +414,9 @@ class BatchOtaWidget(QWidget):
                 address, version_kind, value = data
                 column = {2: 3, 5: 4}.get(version_kind)
                 if column is not None:
-                    label = "手表固件版本来源" if version_kind == 2 else "modem 版本来源"
-                    source = self.information.get(address.upper(), {}).get(label, "")
-                    source = "DIS" if source.startswith("DIS") else source
-                    text = value + (f" [{source}]" if source else "")
                     item = self._row(address)
-                    item.setText(column, text)
-                    item.setToolTip(column, text)
+                    item.setText(column, value)
+                    item.setToolTip(column, value)
             elif kind == "information":
                 address, label, value = data
                 self.information.setdefault(address.upper(), {})[label] = value
