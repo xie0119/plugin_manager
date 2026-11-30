@@ -27,10 +27,10 @@ def main():
     if target == boundary or not target.is_relative_to(boundary) or (target.exists() and not args.resume):
         raise ValueError("测试目录必须是 build 下尚不存在的目录")
     if args.resume:
-        if json.loads((target / "build-info.json").read_text())["entry"] != "start.py":
+        if json.loads((target / "build-info.json").read_text())["entry"] not in {"start.py", "bootstrap.py"}:
             raise ValueError("测试目录不属于启动器")
         shutil.copy2(ROOT / "dist/PluginManager/PluginManager.exe", target)
-        shutil.copy2(ROOT / "dist/PluginManager/start.py", target)
+        shutil.copy2(ROOT / "dist/PluginManager/bootstrap.py", target)
         shutil.copytree(ROOT / "dist/PluginManager/_internal", target / "_internal", dirs_exist_ok=True)
     else:
         shutil.copytree(ROOT / "dist/PluginManager", target)
@@ -50,7 +50,7 @@ def main():
         process = subprocess.run([str(executable), *([] if graphical else ["--headless"]), *arguments], env=environment,
                                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                  timeout=1800, creationflags=subprocess.CREATE_NO_WINDOW)
-        log = target / "logs/start.log"
+        log = target / "logs/bootstrap.log"
         if process.returncode:
             raise RuntimeError(f"Frozen bootstrap failed: {process.returncode}\n" +
                                (log.read_text(encoding="utf-8")[-6000:] if log.exists() else repr(process.stderr)))
@@ -144,7 +144,7 @@ runpy.run_path(str(entry), run_name="__main__")
     assert "NO_CONSOLE_WINDOW" in current_application_output()
     assert gui_subsystem(target / ".venv/Scripts/pythonw.exe") == 2
     if args.offline_update:
-        assert "已保留本地版本" in (target / "logs/start.log").read_text(encoding="utf-8")
+        assert "已保留本地版本" in (target / "logs/bootstrap.log").read_text(encoding="utf-8")
     revision = subprocess.check_output([str(target / "runtime/git/cmd/git.exe"), "-c", "safe.directory=" + repo.as_posix(), "rev-parse", "HEAD"],
                                        cwd=repo, env=environment, stdin=subprocess.DEVNULL,
                                        creationflags=subprocess.CREATE_NO_WINDOW, text=True).strip()

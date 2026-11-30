@@ -3,7 +3,7 @@ from pathlib import Path
 
 root = Path(SPECPATH)
 a = Analysis(
-    [str(root / "start.py")],
+    [str(root / "launcher_entry.py")],
     pathex=[str(root)],
     binaries=[],
     datas=[],
@@ -11,7 +11,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["PySide6", "PyQt5", "PyQt6", "launcher"],
+    excludes=["PySide6", "PyQt5", "PyQt6", "launcher", "bootstrap", "tkinter"],
     noarchive=False,
 )
 pyz = PYZ(a.pure)

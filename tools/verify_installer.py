@@ -41,6 +41,8 @@ def main():
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, "文件哈希不一致：" + relative
     assert not (root / "main.py").exists(), "业务 main.py 不应打入安装包"
     assert not (root / "_internal/PySide6").exists(), "启动器不应内置业务 PySide6"
+    assert (root / "bootstrap.py").is_file(), "缺少外部启动脚本"
+    assert not (root / "_internal/_tkinter.pyd").exists(), "EXE 不应内置启动器的 Tk 环境"
     environment = os.environ.copy()
     environment["PATH"] = str(Path(os.environ["SystemRoot"]) / "System32")
     run([root / "PluginManager.exe", "--headless", "--check-environment"], env=environment)

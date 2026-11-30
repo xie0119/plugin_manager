@@ -1,3 +1,5 @@
+"""Lifecycle checks for the external bootstrap script and its business process."""
+
 from __future__ import annotations
 
 import json
@@ -10,7 +12,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-import start
+import bootstrap
 
 
 class LifecycleTests(unittest.TestCase):
@@ -18,7 +20,7 @@ class LifecycleTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
         self.logs = []
-        self.engine = start.Bootstrap(self.root, start.Config(startup_timeout=1), log=self.logs.append)
+        self.engine = bootstrap.Bootstrap(self.root, bootstrap.Config(startup_timeout=1), log=self.logs.append)
         self.engine.repo.mkdir()
         self.engine.environment_python = Path(sys.executable)
 
@@ -47,7 +49,7 @@ class LifecycleTests(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             self.engine.start_application(entry)
         self.assertLess(time.monotonic() - began, 8)
-        with start.instance_lock(self.root, "application.lock"):
+        with bootstrap.instance_lock(self.root, "application.lock"):
             pass
 
     def test_cancel_during_application_start(self):
@@ -96,16 +98,16 @@ class LifecycleTests(unittest.TestCase):
 
     def test_proxy_changes_only_child_environment(self):
         with patch.dict(os.environ, {"http_proxy": "", "https_proxy": "", "HTTP_PROXY": "", "HTTPS_PROXY": ""}):
-            with patch("start.getproxies", return_value={"https": "http://system-proxy:8080"}):
-                environment = start.clean_environment()
+            with patch("bootstrap.getproxies", return_value={"https": "http://system-proxy:8080"}):
+                environment = bootstrap.clean_environment()
                 self.assertEqual(environment["https_proxy"], "http://system-proxy:8080")
-                explicit = start.clean_environment(proxy_url="http://explicit-proxy:8888")
+                explicit = bootstrap.clean_environment(proxy_url="http://explicit-proxy:8888")
                 self.assertEqual(explicit["https_proxy"], "http://explicit-proxy:8888")
                 self.assertEqual(os.environ["https_proxy"], "")
 
     def test_old_configuration_gets_new_defaults(self):
         (self.root / "launcher-config.json").write_text(json.dumps({"update_on_launch": True}), encoding="utf-8")
-        config = start.Config.load(self.root)
+        config = bootstrap.Config.load(self.root)
         self.assertEqual(config.startup_timeout, 60)
         self.assertEqual(config.update_timeout, 5)
 

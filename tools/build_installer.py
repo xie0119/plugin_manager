@@ -1,15 +1,16 @@
 """Package the onedir bootstrap and environments into an offline .exe installer."""
 from __future__ import annotations
+
 import argparse
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from start import VERSION  # noqa: E402
+from bootstrap import VERSION  # noqa: E402
 from tools.portable_runtime import digest, nsis_compiler  # noqa: E402
 
 
@@ -22,9 +23,14 @@ def main() -> int:
     if not args.skip_build:
         subprocess.run([sys.executable, "-B", str(ROOT / "tools/build_release.py")], check=True)
     source = ROOT / "dist/PluginManager"
-    for relative in ["PluginManager.exe", "runtime/python/python.exe", "runtime/git/cmd/git.exe"]:
+    for relative in ["PluginManager.exe", "bootstrap.py", "runtime/python/pythonw.exe", "runtime/git/cmd/git.exe"]:
         if not (source / relative).is_file():
             raise FileNotFoundError(f"发布目录缺少文件：{relative}")
+    info = json.loads((source / "build-info.json").read_text(encoding="utf-8"))
+    if info.get("compiled_entry") != "launcher_entry.py" or info.get("version") != VERSION:
+        raise RuntimeError("发布目录不是当前版本的新启动流程，请先运行 build_release.py")
+    if any((source / name).exists() for name in ("repository", ".venv", "logs")):
+        raise RuntimeError("发布目录已运行过，包含仓库或运行数据，请先重新构建后再打包")
     files = {path.relative_to(source).as_posix(): digest(path)
              for path in sorted(source.rglob("*")) if path.is_file() and path.name != "payload-files.json"}
     (source / "payload-files.json").write_text(json.dumps(files, indent=2), encoding="utf-8")
@@ -46,7 +52,8 @@ def main() -> int:
                    env=environment, stdin=subprocess.DEVNULL, check=True)
     (ROOT / "dist/installer-info.json").write_text(json.dumps({
         "version": VERSION, "installer": output.name, "bytes": output.stat().st_size,
-        "sha256": digest(output), "embedded_files": len(files), "entry": "start.py",
+        "sha256": digest(output), "embedded_files": len(files), "entry": "bootstrap.py",
+        "compiled_entry": "launcher_entry.py", "bootstrap_source_compiled": False,
         "mode": "onedir", "python": "3.12.10", "git": "2.56.1",
     }, indent=2), encoding="utf-8")
     print(f"Installer: {output}")

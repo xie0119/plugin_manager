@@ -1,4 +1,4 @@
-"""安装版入口：只编译本文件；业务 main.py 始终由便携 Python 执行。"""
+"""外部启动脚本：由 EXE 调用便携 Python 运行，独立于 EXE 更新。"""
 from __future__ import annotations
 
 import argparse
@@ -21,7 +21,7 @@ import uuid
 from urllib.parse import urlsplit
 from urllib.request import getproxies
 
-VERSION = "2.1.3"
+VERSION = "2.2.0"
 
 # 在子进程自己的 GUI 线程确认窗口就绪，不修改拉取的业务源码。
 APPLICATION_RUNNER = r'''
@@ -648,7 +648,7 @@ def main(argv=None) -> int:
     logger = logging.getLogger("bootstrap")
     try:
         (root / "logs").mkdir(parents=True, exist_ok=True)
-        handler = logging.FileHandler(root / "logs/start.log", encoding="utf-8")
+        handler = logging.FileHandler(root / "logs/bootstrap.log", encoding="utf-8")
         handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
         logger.setLevel(logging.INFO)
         logger.addHandler(handler)

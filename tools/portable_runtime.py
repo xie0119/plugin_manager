@@ -78,7 +78,7 @@ def extract_zip(archive: Path, target: Path) -> None:
 
 
 def portable_runtime() -> Path:
-    from start import clean_environment
+    from bootstrap import clean_environment
     from tools.extract_msi import extract_msi
 
     target = BUILD / "portable-runtime"

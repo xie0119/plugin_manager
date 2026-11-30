@@ -1,4 +1,4 @@
-"""Build the frozen bootstrap with the current local UI for offline preview."""
+"""Build the stable EXE with external bootstrap.py and the current local UI."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def main():
         shutil.copytree(ROOT / directory, repository / directory, ignore=ignored)
     for name in ("main.py", "requirements.txt", "pyproject.toml", "README.md"):
         shutil.copy2(ROOT / name, repository / name)
-    shutil.copy2(ROOT / "start.py", release)
+    shutil.copy2(ROOT / "bootstrap.py", release)
     config = json.loads((ROOT / "launcher-config.json").read_text(encoding="utf-8"))
     config["update_on_launch"] = False
     config["entry_point"] = "preview.py"
@@ -96,7 +96,8 @@ runpy.run_path(str(Path(__file__).with_name('main.py')), run_name='__main__')
         "这是当前本地源码的预览副本，自动更新已关闭。未编译业务源码。\n",
         encoding="utf-8")
     (release / "build-info.json").write_text(json.dumps({
-        "mode": "local-ui-preview", "compiled_entry": "start.py",
+        "mode": "local-ui-preview", "compiled_entry": "launcher_entry.py",
+        "bootstrap_entry": "bootstrap.py", "bootstrap_source_compiled": False,
         "business_source_compiled": False, "update_on_launch": False,
     }, indent=2), encoding="utf-8")
     print(f"Preview executable: {release / 'PluginManager.exe'}", flush=True)

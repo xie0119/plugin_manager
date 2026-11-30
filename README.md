@@ -143,13 +143,13 @@ python -m unittest discover -s tests -v
 
 ## Windows 安装包
 
-现在只编译 `start.py` 启动器，使用 PyInstaller onedir 目录版。`main.py` 和业务界面不编译；安装包附带完整便携 Python 与 Git，安装后由启动器拉取仓库、安装依赖并执行 main.py。
+现在只编译 `launcher_entry.py` 为 EXE 引导入口，使用 PyInstaller onedir 目录版。EXE 调用自带的 `runtime/python/pythonw.exe` 运行外部 `bootstrap.py`，由它显示启动器、拉取仓库、安装依赖并运行 `main.py`。修改 `bootstrap.py` 后下次启动直接生效，无需重新编译 EXE；业务界面与插件也保留源码。
 
 ```powershell
 python -m pip install "pyinstaller>=6,<7" "zstandard>=0.22,<1"
 python tools/build_installer.py
 ```
 
-也可双击 `build.bat`。输出 `dist/PluginManager-2.1.3-Setup-x64.exe`；目录版为 `dist/PluginManager/`。最终用户无需预装 Python、Git，也无需运行下载脚本。
+也可双击 `build.bat`。输出 `dist/PluginManager-2.2.0-Setup-x64.exe`；目录版为 `dist/PluginManager/`。最终用户无需预装 Python、Git，也无需运行下载脚本。重新构建会将旧发布目录整体保留为 `dist/PluginManager-previous-时间戳-*`，再生成干净的新发布目录。
 
 源码开发仍使用 `python main.py`。完整目录、仓库配置、更新与卸载说明见 [BOOTSTRAP.md](BOOTSTRAP.md)。

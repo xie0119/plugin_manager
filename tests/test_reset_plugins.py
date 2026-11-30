@@ -9,14 +9,14 @@ import threading
 import unittest
 from unittest.mock import patch
 
-import start
+import bootstrap
 
 
 class ResetRepositoryTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
-        self.engine = start.Bootstrap(self.root, start.Config(), log=lambda text: None)
+        self.engine = bootstrap.Bootstrap(self.root, bootstrap.Config(), log=lambda text: None)
         self.engine.repo.mkdir()
         (self.engine.repo / "main.py").write_text("OLD")
         (self.engine.repo / "settings.json").write_text("USER_SETTINGS")
@@ -79,7 +79,7 @@ class ResetRepositoryTests(unittest.TestCase):
         self.assert_original()
 
     def test_missing_repository_can_be_reset(self):
-        engine = start.Bootstrap(self.root, start.Config(repository_dir="fresh"), log=lambda text: None)
+        engine = bootstrap.Bootstrap(self.root, bootstrap.Config(repository_dir="fresh"), log=lambda text: None)
         engine._clone_into = self.new_clone
         self.assertIsNone(engine.reset_repository())
         self.assertEqual((engine.repo / "main.py").read_text(), "NEW")
@@ -131,8 +131,8 @@ class ResetButtonTests(unittest.TestCase):
             window.after(4000, timeout)
             return window
 
-        with tempfile.TemporaryDirectory() as temporary, patch("tkinter.Tk", side_effect=factory), patch("start.Bootstrap", Engine):
-            start.gui(Path(temporary), start.Config(), logging.getLogger("reset-ui-test"),
+        with tempfile.TemporaryDirectory() as temporary, patch("tkinter.Tk", side_effect=factory), patch("bootstrap.Bootstrap", Engine):
+            bootstrap.gui(Path(temporary), bootstrap.Config(), logging.getLogger("reset-ui-test"),
                       Namespace(prepare_only=False, application_args=[], reset_plugins=False))
         if errors:
             raise errors[0]
