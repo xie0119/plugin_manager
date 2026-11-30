@@ -11,7 +11,6 @@ import threading
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -198,9 +197,6 @@ class BatchOtaWidget(QWidget):
             help_text.setProperty("uiRole", "helpText")
             help_text.setTextFormat(Qt.PlainText)
             help_text.setWordWrap(True)
-            hint_font = help_text.font()
-            hint_font.setLetterSpacing(QFont.AbsoluteSpacing, 0.5)
-            help_text.setFont(hint_font)
             help_layout.addWidget(help_text)
         form.addRow(help_box)
         scroll.setWidget(form_box)

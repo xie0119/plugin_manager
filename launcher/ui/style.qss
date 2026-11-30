@@ -219,7 +219,21 @@ QTreeWidget {
     border: 1px solid #E2E8F0;
     border-radius: 6px;
     color: #334155;
-    font-size: 9pt;
+    font-size: 10.5pt;
+}
+
+QTreeWidget::item {
+    min-height: 26px;
+    padding: 3px 6px;
+}
+
+QTreeWidget::item:selected {
+    background-color: #E4EEFC;
+    color: #25344B;
+}
+
+QTreeWidget::item:hover:!selected {
+    background-color: #F0F5FC;
 }
 
 QHeaderView::section {
@@ -228,7 +242,7 @@ QHeaderView::section {
     border: none;
     border-bottom: 1px solid #E4EAF2;
     padding: 8px 6px;
-    font-size: 9pt;
+    font-size: 9.75pt;
 }
 
 QScrollBar:vertical {
@@ -464,15 +478,12 @@ QLabel[uiRole="status"] {
     font-size: 9pt;
 }
 
-QLabel[uiRole="hint"] {
-    color: #7D8BA0;
-    font-size: 9pt;
-}
-
+QLabel[uiRole="hint"],
 QLabel[uiRole="helpText"] {
     font-size: 9.75pt;
     color: #586577;
     background: transparent;
+    letter-spacing: 0.5px;
 }
 
 QPlainTextEdit[uiRole="log"] {

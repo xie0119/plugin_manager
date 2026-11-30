@@ -124,6 +124,8 @@ python plugins/folder_text_tool/plugin.py
 | `QPlainTextEdit.setProperty("uiRole", "log")` | 浅色日志区 |
 | `QWidget.setProperty("uiRole", "toolSurface")` | 工具内容背景 |
 
+提示与说明文字（`hint`、`helpText`）统一沿用 OTA 提示的 13px 等效字号、0.5px 字间距及深灰文字色；设备表格统一使用较大的字号和行高。插件不再单独设置这些字体。
+
 插件确有特殊需求时，在自己的控件或根面板上调用 `setStyleSheet()` 覆盖即可，只影响当前插件。现有插件也支持自行添加本地 `style.qss` 作为显式覆盖；默认不附带本地样式文件。嵌入时不要调用 `QApplication.setStyleSheet()`，以免改动其他插件。
 
 现有插件在项目目录内独立运行时会读取同一份全局主题；没有全局主题文件时使用 Qt 默认样式或插件自己定义的局部样式。

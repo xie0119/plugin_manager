@@ -119,7 +119,7 @@ class ShellToolWidget(QWidget):
         self.tree.setAlternatingRowColors(True)
         self.tree.setHeaderLabels(["地址", "名称", "RSSI"])
         self.tree.setSelectionMode(QTreeWidget.SingleSelection)
-        self.tree.setMinimumHeight(100)
+        self.tree.setMinimumHeight(230)
         self.tree.setColumnWidth(0, 220)
         self.tree.setColumnWidth(2, 85)
         self.tree.header().setStretchLastSection(False)
@@ -206,7 +206,7 @@ class ShellToolWidget(QWidget):
         hint.setWordWrap(True)
         terminal_layout.addWidget(hint)
         splitter.addWidget(terminal)
-        splitter.setSizes([240, 500])
+        splitter.setSizes([360, 400])
         root.addWidget(splitter, 1)
 
     def _load_settings(self):
