@@ -63,7 +63,10 @@ class BatchOtaWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("btBatchOtaTool")
-        self.setStyleSheet(Path(__file__).with_name("style.qss").read_text(encoding="utf-8"))
+        self.setProperty("uiRole", "toolSurface")
+        style = Path(__file__).with_name("style.qss")
+        if style.is_file():
+            self.setStyleSheet(style.read_text(encoding="utf-8"))
         self.setAttribute(Qt.WA_QuitOnClose, False)
         self.running = False
         self.runner = None
@@ -123,8 +126,10 @@ class BatchOtaWidget(QWidget):
         heading = QHBoxLayout()
         title = QLabel("蓝牙批量 OTA")
         title.setObjectName("otaTitle")
+        title.setProperty("uiRole", "toolTitle")
         version = QLabel(f"V{__version__}")
         version.setObjectName("otaVersion")
+        version.setProperty("uiRole", "badge")
         heading.addWidget(title)
         heading.addSpacing(8)
         heading.addWidget(version)
@@ -135,6 +140,7 @@ class BatchOtaWidget(QWidget):
         scroll = QScrollArea()
         scroll.setObjectName("otaFormScroll")
         scroll.viewport().setObjectName("otaFormViewport")
+        scroll.viewport().setProperty("uiRole", "toolSurface")
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.NoFrame)
         form_box = QGroupBox("筛选与升级内容")
@@ -189,6 +195,7 @@ class BatchOtaWidget(QWidget):
         ):
             help_text = QLabel(text)
             help_text.setObjectName("otaHelpText")
+            help_text.setProperty("uiRole", "helpText")
             help_text.setTextFormat(Qt.PlainText)
             help_text.setWordWrap(True)
             hint_font = help_text.font()
@@ -207,10 +214,12 @@ class BatchOtaWidget(QWidget):
         self.start_button.clicked.connect(self.start)
         self.stop_button = QPushButton("停止（完成正在处理的设备）")
         self.stop_button.setObjectName("otaSecondaryButton")
+        self.stop_button.setProperty("secondary", True)
         self.stop_button.setEnabled(False)
         self.stop_button.clicked.connect(self.request_stop)
         export = QPushButton("导出记录")
         export.setObjectName("otaSecondaryButton")
+        export.setProperty("secondary", True)
         export.clicked.connect(self._export)
         actions.addWidget(self.start_button)
         actions.addWidget(self.stop_button)
@@ -219,6 +228,7 @@ class BatchOtaWidget(QWidget):
         result_layout.addLayout(actions)
         self.status = QLabel("未开始")
         self.status.setObjectName("otaStatus")
+        self.status.setProperty("uiRole", "status")
         self.status.setTextFormat(Qt.PlainText)
         self.status.setWordWrap(True)
         result_layout.addWidget(self.status)
@@ -233,6 +243,7 @@ class BatchOtaWidget(QWidget):
         header.setSectionResizeMode(QHeaderView.Interactive)
         header.setStretchLastSection(True)
         self.log = QPlainTextEdit()
+        self.log.setProperty("uiRole", "log")
         self.log.setPlaceholderText("任务开始后，运行日志将显示在这里。")
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(3000)
@@ -245,6 +256,7 @@ class BatchOtaWidget(QWidget):
             section_layout.setSpacing(6)
             label = QLabel(caption)
             label.setObjectName("otaSectionTitle")
+            label.setProperty("uiRole", "sectionTitle")
             section_layout.addWidget(label)
             section_layout.addWidget(content, 1)
             result_splitter.addWidget(section)
@@ -468,6 +480,11 @@ def create_widget(parent=None):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    # Optional host theme; the plugin also runs without the host directory.
+    theme = Path(__file__).resolve().parents[2] / "launcher/ui/style.qss"
+    if theme.is_file():
+        app.setStyleSheet(theme.read_text(encoding="utf-8").replace(
+            "__THEME_ASSETS__", theme.with_name("assets").as_posix()))
     window = create_widget()
     window.setAttribute(Qt.WA_QuitOnClose, True)
     window.setWindowTitle("蓝牙批量 OTA")

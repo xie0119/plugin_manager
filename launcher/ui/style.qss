@@ -1,3 +1,4 @@
+/* Keep font sizes in points so native Qt controls receive valid point sizes. */
 QMainWindow, QWidget#rootCentral {
     background-color: transparent;
 }
@@ -5,7 +6,7 @@ QMainWindow, QWidget#rootCentral {
 QMenuBar, QStatusBar {
     background-color: transparent;
     color: #728095;
-    font-size: 12px;
+    font-size: 9pt;
 }
 
 QMenuBar {
@@ -68,7 +69,7 @@ QWidget#leftPanel {
 }
 
 QLabel#sidebarTitle {
-    font-size: 18px;
+    font-size: 13.5pt;
     font-weight: 600;
     color: #25344B;
     padding-left: 4px;
@@ -79,7 +80,7 @@ QLineEdit#searchEdit {
     border: 1px solid #DCE4EE;
     padding: 8px 12px;
     background: #FFFFFF;
-    font-size: 13px;
+    font-size: 9.75pt;
     min-height: 18px;
 }
 
@@ -111,7 +112,7 @@ QToolButton#pluginCategory {
     padding: 3px 8px;
     text-align: left;
     color: #78879C;
-    font-size: 12px;
+    font-size: 9pt;
     font-weight: 600;
 }
 
@@ -126,20 +127,20 @@ QToolButton#pluginCategory:disabled {
 }
 
 QLabel#pluginTitle {
-    font-size: 14px;
+    font-size: 10.5pt;
     font-weight: 600;
     color: #293A52;
     background: transparent;
 }
 
 QLabel#pluginSubtitle {
-    font-size: 12px;
+    font-size: 9pt;
     color: #7D8BA0;
     background: transparent;
 }
 
 QLabel#pluginFallbackIcon {
-    font-size: 16px;
+    font-size: 12pt;
     font-weight: 600;
     color: #4A78B6;
     background-color: #DCE7F7;
@@ -177,8 +178,9 @@ QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QSpinBox, QDoubleSpinBox {
     border: 1px solid #D9E2EE;
     border-radius: 6px;
     padding: 5px 9px;
-    selection-background-color: #3B82F6;
-    font-size: 13px;
+    selection-background-color: #DCEAFF;
+    selection-color: #25344B;
+    font-size: 9.75pt;
 }
 
 QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus,
@@ -192,7 +194,7 @@ QPushButton {
     padding: 7px 12px;
     background-color: #3B82F6;
     color: #FFFFFF;
-    font-size: 13px;
+    font-size: 9.75pt;
 }
 
 QPushButton:hover {
@@ -217,7 +219,7 @@ QTreeWidget {
     border: 1px solid #E2E8F0;
     border-radius: 6px;
     color: #334155;
-    font-size: 12px;
+    font-size: 9pt;
 }
 
 QHeaderView::section {
@@ -226,7 +228,7 @@ QHeaderView::section {
     border: none;
     border-bottom: 1px solid #E4EAF2;
     padding: 8px 6px;
-    font-size: 12px;
+    font-size: 9pt;
 }
 
 QScrollBar:vertical {
@@ -259,4 +261,227 @@ QScrollBar::add-line, QScrollBar::sub-line {
 
 QScrollBar::add-page, QScrollBar::sub-page {
     background: transparent;
+}
+
+QComboBox, QSpinBox, QDoubleSpinBox {
+    background-color: #FFFFFF;
+    color: #334155;
+    border: 1px solid #D9E2EE;
+    border-radius: 6px;
+    padding: 5px 32px 5px 10px;
+    min-height: 20px;
+    font-size: 9.75pt;
+    selection-background-color: #DCEAFF;
+    selection-color: #25344B;
+}
+
+QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {
+    border-color: #BBCDE4;
+}
+
+QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
+    border-color: #74A4EE;
+}
+
+QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {
+    background-color: #F4F6F9;
+    color: #A4AFBF;
+    border-color: #E8EDF4;
+}
+
+QComboBox QLineEdit, QSpinBox QLineEdit, QDoubleSpinBox QLineEdit {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    min-height: 0;
+}
+
+QComboBox::drop-down {
+    subcontrol-origin: border;
+    subcontrol-position: top right;
+    width: 28px;
+    border: none;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    background: transparent;
+}
+
+QComboBox::drop-down:hover {
+    background-color: #EDF3FC;
+}
+
+QComboBox::down-arrow {
+    image: url("__THEME_ASSETS__/chevron-down.svg");
+    width: 12px;
+    height: 12px;
+}
+
+QComboBox::down-arrow:disabled {
+    image: url("__THEME_ASSETS__/chevron-down-disabled.svg");
+}
+
+QComboBox QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #334155;
+    border: 1px solid #D9E2EE;
+    padding: 4px;
+    outline: none;
+    selection-background-color: #E4EEFC;
+    selection-color: #25344B;
+}
+
+QComboBox QAbstractItemView::item {
+    min-height: 28px;
+    padding: 2px 8px;
+}
+
+QSpinBox::up-button, QDoubleSpinBox::up-button,
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    subcontrol-origin: border;
+    width: 26px;
+    height: 15px;
+    border: none;
+    background: transparent;
+    margin-right: 1px;
+}
+
+QSpinBox::up-button, QDoubleSpinBox::up-button {
+    subcontrol-position: top right;
+    margin-top: 1px;
+    border-top-right-radius: 5px;
+}
+
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    subcontrol-position: bottom right;
+    margin-bottom: 1px;
+    border-bottom-right-radius: 5px;
+}
+
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {
+    background-color: #EDF3FC;
+}
+
+QSpinBox::up-button:pressed, QDoubleSpinBox::up-button:pressed,
+QSpinBox::down-button:pressed, QDoubleSpinBox::down-button:pressed,
+QComboBox::drop-down:pressed {
+    background-color: #DCEAFF;
+}
+
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+    image: url("__THEME_ASSETS__/chevron-up.svg");
+    width: 10px;
+    height: 10px;
+}
+
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+    image: url("__THEME_ASSETS__/chevron-down.svg");
+    width: 10px;
+    height: 10px;
+}
+
+QSpinBox::up-arrow:disabled, QDoubleSpinBox::up-arrow:disabled {
+    image: url("__THEME_ASSETS__/chevron-up-disabled.svg");
+}
+
+QSpinBox::down-arrow:disabled, QDoubleSpinBox::down-arrow:disabled {
+    image: url("__THEME_ASSETS__/chevron-down-disabled.svg");
+}
+
+
+QPushButton[secondary="true"] {
+    background-color: #FFFFFF;
+    border: 1px solid #D9E2EE;
+    color: #5C6F88;
+}
+
+QPushButton[secondary="true"]:hover {
+    background-color: #F1F5FA;
+    border-color: #BBCDE4;
+}
+
+QPushButton[secondary="true"]:pressed {
+    background-color: #E4EEFC;
+    border-color: #BBCDE4;
+}
+
+QPushButton[secondary="true"]:disabled {
+    background-color: #F4F6F9;
+    border-color: #E8EDF4;
+    color: #A4AFBF;
+}
+
+
+/* Shared plugin presentation. Properties describe purpose, not a plugin ID. */
+QWidget[uiRole="toolSurface"], QScrollArea {
+    background-color: #FFFFFF;
+}
+
+QScrollArea {
+    border: none;
+}
+
+QGroupBox {
+    background-color: #F7F9FC;
+    border: 1px solid #E5EAF2;
+    border-radius: 8px;
+    margin-top: 10px;
+    padding: 10px 4px 4px;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 12px;
+    padding: 0 6px;
+    color: #465467;
+    background-color: #F7F9FC;
+}
+
+QLabel[uiRole="toolTitle"] {
+    font-size: 13.5pt;
+    font-weight: 600;
+    color: #25344B;
+}
+
+QLabel[uiRole="badge"] {
+    font-size: 8.25pt;
+    color: #8996AA;
+    background-color: #F1F4F9;
+    padding: 4px 8px;
+    border-radius: 5px;
+}
+
+QLabel[uiRole="sectionTitle"] {
+    font-size: 9pt;
+    font-weight: 600;
+    color: #5E7089;
+}
+
+QLabel[uiRole="status"] {
+    color: #5276A6;
+    font-size: 9pt;
+}
+
+QLabel[uiRole="hint"] {
+    color: #7D8BA0;
+    font-size: 9pt;
+}
+
+QLabel[uiRole="helpText"] {
+    font-size: 9.75pt;
+    color: #586577;
+    background: transparent;
+}
+
+QPlainTextEdit[uiRole="log"] {
+    background-color: #F7F9FC;
+    color: #25344B;
+    border: 1px solid #D9E2EE;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 9.75pt;
+    selection-background-color: #DCEAFF;
+    selection-color: #25344B;
 }

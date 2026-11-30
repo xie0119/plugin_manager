@@ -1,0 +1,1 @@
+"""Standalone BLE Shell terminal."""

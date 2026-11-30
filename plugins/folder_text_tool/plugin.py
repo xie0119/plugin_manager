@@ -23,6 +23,9 @@ PLUGIN_DIR = Path(__file__).resolve().parent
 class TextToolWidget(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        local_theme = PLUGIN_DIR / "style.qss"
+        if local_theme.is_file():
+            self.setStyleSheet(local_theme.read_text(encoding="utf-8"))
         self._settings_path = PLUGIN_DIR / "settings.json"
         self._settings = self._read_settings()
         root = QVBoxLayout(self)
@@ -76,10 +79,10 @@ def create_widget(parent: QWidget | None = None) -> QWidget:
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    # A standalone tool owns its theme. Embedded tools inherit the launcher's QSS.
-    local_theme = PLUGIN_DIR / "style.qss"
-    if local_theme.is_file():
-        app.setStyleSheet(local_theme.read_text(encoding="utf-8"))
+    theme = PLUGIN_DIR.parents[1] / "launcher/ui/style.qss"
+    if theme.is_file():
+        app.setStyleSheet(theme.read_text(encoding="utf-8").replace(
+            "__THEME_ASSETS__", theme.with_name("assets").as_posix()))
     window = create_widget()
     window.setWindowTitle("目录插件-文本工具")
     window.resize(800, 600)

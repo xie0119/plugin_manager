@@ -1,0 +1,11 @@
+{
+  "id": "bt_shell_tool",
+  "name": "蓝牙 Shell 调试",
+  "description": "BLE 终端、Shell 指令、结果恢复及设备信息查询",
+  "entry": "plugin.py",
+  "version": "1.0.0",
+  "category": "蓝牙工具",
+  "keywords": ["BtShellTool", "终端", "Cyfit", "0x7A", "0x7B", "ShineFit"],
+  "icon": "",
+  "enabled": true
+}

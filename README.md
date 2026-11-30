@@ -6,6 +6,8 @@
 
 已接入“蓝牙批量 OTA”插件：在左侧选择后嵌入右侧，支持手表与 modem 批量升级、并发处理、版本核验及记录导出。源码位于 `plugins/bt_batch_ota_tool/`，业务代码复制自 BtBatchOtaTool，运行时不依赖原工具目录。根目录依赖清单已包含其蓝牙运行依赖。
 
+已接入“蓝牙 Shell 调试”插件（`plugins/bt_shell_tool/`），与“蓝牙批量 OTA”同属“蓝牙工具”组。它提供 BLE 扫描连接、Shell 终端、命令历史、结果继续查询与设备信息查询，使用独立协议副本；说明见 [插件文档](plugins/bt_shell_tool/README.md)。
+
 ## 运行
 
 需要 Python 3.10+。
@@ -106,9 +108,25 @@ python plugins/folder_text_tool/plugin.py
 
 ### 界面风格
 
-启动器通过 `QApplication.setStyleSheet()` 应用 `launcher/ui/style.qss`。嵌入的标准 Qt 控件会继承该样式。插件无需加载主题；局部 QSS 和自绘控件由插件自行负责。
+工具箱通过 `launcher.ui.theme.apply_theme(app)` 一次应用全局主题。通用控件的配色、字体、圆角、边框、焦点、禁用状态及下拉/增减箭头统一定义在 `launcher/ui/style.qss`，图标位于 `launcher/ui/assets/`。普通插件直接使用标准 Qt 控件即可继承，无需复制样式或依赖工具箱的 Python 模块。
 
-独立运行时插件管理自己的主题，示例会在存在本地 `style.qss` 时加载它。
+以下可选属性用于声明控件用途，外观仍由全局主题管理。创建时设置即可：
+
+| 控件及属性 | 用途 |
+| --- | --- |
+| `QPushButton.setProperty("secondary", True)` | 次级按钮 |
+| `QLabel.setProperty("uiRole", "toolTitle")` | 工具标题 |
+| `QLabel.setProperty("uiRole", "sectionTitle")` | 分区标题 |
+| `QLabel.setProperty("uiRole", "badge")` | 版本等徽标 |
+| `QLabel.setProperty("uiRole", "status")` | 状态文字 |
+| `QLabel.setProperty("uiRole", "hint")` | 辅助提示 |
+| `QLabel.setProperty("uiRole", "helpText")` | 多行说明 |
+| `QPlainTextEdit.setProperty("uiRole", "log")` | 浅色日志区 |
+| `QWidget.setProperty("uiRole", "toolSurface")` | 工具内容背景 |
+
+插件确有特殊需求时，在自己的控件或根面板上调用 `setStyleSheet()` 覆盖即可，只影响当前插件。现有插件也支持自行添加本地 `style.qss` 作为显式覆盖；默认不附带本地样式文件。嵌入时不要调用 `QApplication.setStyleSheet()`，以免改动其他插件。
+
+现有插件在项目目录内独立运行时会读取同一份全局主题；没有全局主题文件时使用 Qt 默认样式或插件自己定义的局部样式。
 
 ### 任务与资源
 

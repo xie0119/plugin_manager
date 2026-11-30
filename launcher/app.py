@@ -10,6 +10,7 @@ from pathlib import Path
 from PySide6.QtWidgets import QApplication
 
 from launcher.ui.main_window import MainWindow
+from launcher.ui.theme import apply_theme
 
 
 def application_directory() -> Path:
@@ -30,8 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication([sys.argv[0]])
     app.setApplicationName("PluginManager")
     app.setOrganizationName("PluginManager")
-    style = Path(__file__).parent / "ui" / "style.qss"
-    app.setStyleSheet(style.read_text(encoding="utf-8"))
+    apply_theme(app)
     directory = args.plugins_dir or application_directory() / "plugins"
     window = MainWindow(directory)
     app.aboutToQuit.connect(window.shutdown)
